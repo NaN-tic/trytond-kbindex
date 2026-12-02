@@ -491,7 +491,7 @@ END;"""
         table = cls.__table__()
         cursor = Transaction().connection.cursor()
         references = {}
-        for sub_ids in grouped_slice(index_ids):
+        for sub_ids in grouped_slice(index_ids, count=1000):
             where = table.id.in_(list(sub_ids))
             if weights:
                 where &= table.weight.in_(weights)
@@ -689,7 +689,7 @@ class KbReindex(Wizard):
             try:
                 cursor.execute(f'SAVEPOINT {savepoint};')
                 Model = pool.get(model)
-                for records in grouped_slice(Model.search([])):
+                for records in grouped_slice(Model.search([]), count=1000):
                     Model.indexate(records)
                 comments.append({'on': model, 'succeed': True})
             except Exception as exception:
