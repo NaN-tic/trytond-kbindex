@@ -306,8 +306,10 @@ END;"""
         sql_converted_filters = []
         for model_name, domain in ref_filters.items():
             delimiter_position = Position(',', table.resource)
+            # psycopg sends small integers as smallint, so the expression
+            # would not match the indexed one without the cast
             resource_model = Substring(
-                table.resource, 1, delimiter_position - 1)
+                table.resource, 1, delimiter_position - Cast(1, 'INTEGER'))
             condition = Equal(resource_model, Literal(model_name))
             if domain:
                 filter_table = Pool().get(model_name)
